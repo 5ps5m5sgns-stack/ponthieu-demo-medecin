@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dr. Sophie Lambert — Médecin généraliste à Aix-en-Provence. Consultations sur rendez-vous, suivi des maladies chroniques, médecine préventive.">
+  <meta property="og:title" content="Dr. Sophie Lambert — Médecin généraliste, Aix-en-Provence">
+  <meta property="og:description" content="Un suivi médical personnalisé, près de chez vous.">
+  <meta property="og:type" content="website">
+  <title>Dr. Sophie Lambert — Médecin Généraliste, Aix-en-Provence</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sage:       { DEFAULT: '#6A9E8F', dark: '#4A7E6F' },
+            sky:        '#E8F4F8',
+            mint:       '#F0F7F4',
+            anthracite: { DEFAULT: '#3D4F4A', light: '#7A9490' },
+          },
+          fontFamily: {
+            serif: ['"DM Serif Display"', 'Georgia', 'serif'],
+            sans:  ['"DM Sans"', 'system-ui', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: #ffffff;
+      color: #3D4F4A;
+      overflow-x: hidden;
+      line-height: 1.75;
+    }
+
+    /* ── Back to top ────────────────────────────────── */
+    #back-to-top {
+      position: fixed;
+      bottom: 2rem; right: 2rem;
+      width: 46px; height: 46px;
+      background: white;
+      border: 1.5px solid rgba(106,158,143,.22);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity .35s cubic-bezier(.32,.72,0,1),
+                  transform .35s cubic-bezier(.32,.72,0,1),
+                  box-shadow .3s;
+      box-shadow: 0 4px 20px rgba(61,79,74,.07);
+      z-index: 40;
+    }
+    #back-to-top.visible { opacity: 1; transform: translateY(0); }
+    #back-to-top:hover { box-shadow: 0 8px 28px rgba(61,79,74,.13); }
+    #back-to-top:active { transform: scale(.94); }
+
+    /* ── SPA pages ──────────────────────────────────── */
+    .page { display: none; }
+    .page.active { display: block; animation: pageFadeIn .5s cubic-bezier(.32,.72,0,1) both; }
+    @keyframes pageFadeIn {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Nav active indicator ───────────────────────── */
+    .nav-link { position: relative; transition: color .25s; }
+    .nav-link.active { color: #6A9E8F; font-weight: 500; }
+
+    /* ── GSAP reveal ────────────────────────────────── */
+    .gsap-fade { opacity: 0; }
+
+    /* ── Word reveal (mask) ─────────────────────────── */
+    .word-mask {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+    }
+    .word-inner {
+      display: inline-block;
+      transform: translateY(105%);
+    }
+
+    /* ── Cards ──────────────────────────────────────── */
+    .card-hover {
+      transition: transform .45s cubic-bezier(.32,.72,0,1),
+                  box-shadow .45s cubic-bezier(.32,.72,0,1);
+    }
+    .card-hover:hover {
+      transform: translateY(-6px) scale(1.015);
+      box-shadow: 0 28px 56px -14px rgba(106,158,143,.16);
+    }
+
+    /* ── Buttons ────────────────────────────────────── */
+    .btn { transition: all .3s cubic-bezier(.32,.72,0,1); }
+    .btn:active { transform: scale(.97); }
+
+    /* ── FAQ accordion ──────────────────────────────── */
+    details summary { list-style: none; cursor: pointer; }
+    details summary::-webkit-details-marker { display: none; }
+    .faq-icon { transition: transform .3s cubic-bezier(.32,.72,0,1); }
+    details[open] .faq-icon { transform: rotate(45deg); }
+
+    /* ── Scrollbar ──────────────────────────────────── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #F0F7F4; }
+    ::-webkit-scrollbar-thumb { background: #6A9E8F; border-radius: 3px; }
+
+    /* ── Spotlight card ─────────────────────────────── */
+    .card-spotlight { position: relative; overflow: hidden; }
+    .card-spotlight::before {
+      content: '';
+      position: absolute;
+      width: 280px; height: 280px;
+      background: radial-gradient(circle, rgba(106,158,143,.09) 0%, transparent 68%);
+      left: var(--mx, 50%); top: var(--my, 50%);
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity .4s;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .card-spotlight:hover::before { opacity: 1; }
+    .card-spotlight > * { position: relative; z-index: 1; }
+
+    /* ── Timeline ───────────────────────────────────── */
+    .timeline-dot {
+      position: absolute;
+      left: -0.7rem; top: .3rem;
+      width: .85rem; height: .85rem;
+      border-radius: 50%;
+      background: #6A9E8F;
+      border: 3px solid white;
+      box-shadow: 0 0 0 2px rgba(106,158,143,.2);
+    }
+
+    /* ── Floating label form ────────────────────────── */
+    .float-group { position: relative; }
+    .float-group .form-input {
+      padding-top: 1.6rem;
+      padding-bottom: .55rem;
+    }
+    .float-group .float-label {
+      position: absolute;
+      left: 1rem; top: 50%;
+      transform: translateY(-50%);
+      font-size: .875rem;
+      color: rgba(61,79,74,.4);
+      transition: all .2s cubic-bezier(.32,.72,0,1);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .float-group .form-input:focus ~ .float-label,
+    .float-group .form-input:not(:placeholder-shown) ~ .float-label {
+      top: .9rem;
+      transform: translateY(0) scale(.8);
+      transform-origin: left;
+      color: #6A9E8F;
+      font-size: .8rem;
+    }
+
+    /* ── Form inputs ────────────────────────────────── */
+    .form-input {
+      width: 100%;
+      padding: .8rem 1rem;
+      border-radius: .875rem;
+      border: 1.5px solid rgba(106,158,143,.2);
+      background: white;
+      color: #3D4F4A;
+      font-size: .875rem;
+      font-family: 'DM Sans', sans-serif;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+    .form-input::placeholder { color: transparent; }
+    .form-input:focus {
+      border-color: rgba(106,158,143,.55);
+      box-shadow: 0 0 0 4px rgba(106,158,143,.10);
+    }
+
+    /* ── Submit spinner ─────────────────────────────── */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,.35);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin .75s linear infinite;
+      flex-shrink: 0;
+    }
+
+    /* ── Skip link ──────────────────────────────────── */
+    .skip-link {
+      position: fixed; top: 1rem; left: 1rem; z-index: 200;
+      background: #6A9E8F; color: white;
+      padding: .5rem 1rem; border-radius: 9999px;
+      font-size: .875rem; font-weight: 500;
+      transform: translateY(-120%);
+      transition: transform .2s;
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    /* ── Section separator ──────────────────────────── */
+    .section-sep {
+      width: 48px; height: 1.5px;
+      background: rgba(106,158,143,.28);
+      margin-bottom: 2rem;
+    }
+
+    /* ── Grain overlay ──────────────────────────────── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+      opacity: .025;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* ── Hero decoration ─────────────────────────────── */
+    .hero-orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(60px);
+    }
+
+    /* ── Hero parallax container ────────────────────── */
+    .hero-img-outer { overflow: hidden; }
+    .hero-parallax-img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    /* ── Stat counter ───────────────────────────────── */
+    .stat-num {
+      font-family: 'DM Serif Display', Georgia, serif;
+      font-size: 1.9rem;
+      color: #6A9E8F;
+    }
+  </style>
+</head>
+<body>
+
+  <a href="#main-content" class="skip-link">Aller au contenu</a>
+
+  <!-- ══════════════════════════════════════════════════════
+       NAVIGATION
+  ══════════════════════════════════════════════════════ -->
+  <nav id="main-nav" class="fixed top-0 left-0 right-0 z-50 bg-white/94 border-b border-[#6A9E8F]/10"
+       style="backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px);">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 h-[72px] flex items-center justify-between">
+
+      <button onclick="showPage('accueil')" class="flex items-center gap-3 btn group" aria-label="Accueil">
+        <div class="w-9 h-9 rounded-full bg-[#6A9E8F] flex items-center justify-center text-white font-serif text-sm flex-shrink-0">SL</div>
+        <div class="text-left hidden sm:block">
+          <div class="text-[#3D4F4A] font-semibold text-sm leading-tight">Dr. Sophie Lambert</div>
+          <div class="text-[#7A9490] text-xs leading-tight">Médecine Générale · Aix-en-Provence</div>
+        </div>
+      </button>
+
+      <div class="hidden md:flex items-center gap-1 text-sm">
+        <button onclick="showPage('accueil')"  class="nav-link active px-4 py-2 font-medium text-[#3D4F4A] hover:text-[#6A9E8F] transition-colors" data-page="accueil">Accueil</button>
+        <button onclick="showPage('soins')"    class="nav-link px-4 py-2 font-medium text-[#3D4F4A] hover:text-[#6A9E8F] transition-colors" data-page="soins">Soins</button>
+        <button onclick="showPage('apropos')"  class="nav-link px-4 py-2 font-medium text-[#3D4F4A] hover:text-[#6A9E8F] transition-colors" data-page="apropos">À propos</button>
+        <button onclick="showPage('infos')"    class="nav-link px-4 py-2 font-medium text-[#3D4F4A] hover:text-[#6A9E8F] transition-colors" data-page="infos">Infos pratiques</button>
+        <button onclick="showPage('contact')"  class="nav-link px-4 py-2 font-medium text-[#3D4F4A] hover:text-[#6A9E8F] transition-colors" data-page="contact">Contact</button>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button onclick="showPage('contact')"
+          class="btn hidden sm:inline-flex items-center gap-2 bg-[#6A9E8F] text-white px-5 py-2.5 rounded-full text-sm font-medium hover:bg-[#4A7E6F]">
+          Prendre rendez-vous
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+        </button>
+        <button id="ham-btn" onclick="toggleMobileMenu()" class="md:hidden w-10 h-10 flex flex-col gap-[5px] items-center justify-center" aria-label="Menu">
+          <span id="ham1" class="block w-5 h-[1.5px] bg-[#3D4F4A] transition-all duration-300 origin-center"></span>
+          <span id="ham2" class="block w-5 h-[1.5px] bg-[#3D4F4A] transition-all duration-300 origin-center"></span>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-[#6A9E8F]/10 px-6 pb-6 pt-3">
+      <div class="flex flex-col gap-1">
+        <button onclick="showPage('accueil');closeMobileMenu()"  class="text-left px-4 py-3 rounded-xl text-sm font-medium text-[#3D4F4A] hover:bg-[#F0F7F4] hover:text-[#6A9E8F] transition-colors">Accueil</button>
+        <button onclick="showPage('soins');closeMobileMenu()"    class="text-left px-4 py-3 rounded-xl text-sm font-medium text-[#3D4F4A] hover:bg-[#F0F7F4] hover:text-[#6A9E8F] transition-colors">Soins</button>
+        <button onclick="showPage('apropos');closeMobileMenu()"  class="text-left px-4 py-3 rounded-xl text-sm font-medium text-[#3D4F4A] hover:bg-[#F0F7F4] hover:text-[#6A9E8F] transition-colors">À propos</button>
+        <button onclick="showPage('infos');closeMobileMenu()"    class="text-left px-4 py-3 rounded-xl text-sm font-medium text-[#3D4F4A] hover:bg-[#F0F7F4] hover:text-[#6A9E8F] transition-colors">Infos pratiques</button>
+        <button onclick="showPage('contact');closeMobileMenu()"  class="text-left px-4 py-3 rounded-xl text-sm font-medium text-[#3D4F4A] hover:bg-[#F0F7F4] hover:text-[#6A9E8F] transition-colors">Contact</button>
+        <div class="pt-2 border-t border-[#6A9E8F]/10 mt-1">
+          <button onclick="showPage('contact');closeMobileMenu()" class="w-full bg-[#6A9E8F] text-white rounded-full py-3 text-sm font-medium">Prendre rendez-vous</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════════════
+       MAIN
+  ══════════════════════════════════════════════════════ -->
+  <main id="main-content" class="pt-[72px]">
+
+    <!-- ████████████████████████████████████████████████████
+         PAGE 1 — ACCUEIL
+    ████████████████████████████████████████████████████ -->
+    <div id="page-accueil" class="page active">
+
+      <!-- HERO -->
+      <section class="min-h-[100dvh] bg-white flex items-center py-24 md:py-32 relative overflow-hidden">
+        <!-- Orbes décoratifs -->
+        <div class="hero-orb" style="width:500px;height:500px;background:rgba(106,158,143,.07);top:-160px;right:-120px;"></div>
+        <div class="hero-orb" style="width:340px;height:340px;background:rgba(232,244,248,.8);bottom:-80px;left:-80px;"></div>
+        <div class="max-w-7xl mx-auto px-6 sm:px-8 w-full">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-14 lg:gap-24 items-center">
+
+            <!-- Left -->
+            <div class="order-2 md:order-1">
+              <div class="gsap-fade inline-flex items-center gap-2 bg-[#F0F7F4] border border-[#6A9E8F]/20 rounded-full px-4 py-1.5 text-[11px] font-medium text-[#6A9E8F] uppercase tracking-[.15em] mb-10">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#6A9E8F] animate-pulse"></span>
+                Cabinet ouvert depuis 2015
+              </div>
+
+              <!-- Split-title hero h1 -->
+              <h1 id="hero-title" class="font-serif text-[clamp(2.9rem,5.2vw,4.4rem)] text-[#3D4F4A] leading-[1.1] mb-7 max-w-[15ch]">
+                Un suivi médical personnalisé, <em>près de chez vous.</em>
+              </h1>
+
+              <p class="gsap-fade text-[#7A9490] text-lg leading-[1.8] mb-12 max-w-[48ch]">
+                Le Dr. Lambert vous accueille à Aix-en-Provence pour tous vos besoins de santé — du suivi chronique à la consultation ponctuelle.
+              </p>
+              <div class="gsap-fade flex flex-col sm:flex-row gap-4">
+                <button onclick="showPage('contact')"
+                  class="btn bg-[#6A9E8F] text-white px-9 py-4 rounded-full text-base font-medium hover:bg-[#4A7E6F] flex items-center justify-center gap-2">
+                  Prendre rendez-vous
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+                </button>
+                <button onclick="showPage('apropos')"
+                  class="btn border-2 border-[#6A9E8F] text-[#6A9E8F] px-9 py-4 rounded-full text-base font-medium hover:bg-[#F0F7F4]">
+                  Découvrir le cabinet
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: image with parallax -->
+            <div class="order-1 md:order-2 gsap-fade">
+              <div class="relative">
+                <div class="p-2 bg-[#F0F7F4] border border-[#6A9E8F]/15 rounded-[2.2rem]">
+                  <div class="hero-img-outer rounded-[calc(2.2rem-8px)] aspect-[4/3] relative bg-gradient-to-br from-[#E8F4F8] to-[#F0F7F4]">
+                    <img
+                      src="https://picsum.photos/seed/brightclinic2024/800/600"
+                      alt="Cabinet lumineux du Dr. Sophie Lambert"
+                      class="hero-parallax-img"
+                      style="mix-blend-mode:luminosity; opacity:.72;"
+                      loading="eager">
+                    <div class="absolute inset-0 bg-gradient-to-t from-white/20 via-transparent to-transparent pointer-events-none"></div>
+                    <div class="absolute inset-0 bg-gradient-to-br from-[#F0F7F4]/35 to-transparent pointer-events-none"></div>
+                  </div>
+                </div>
+                <!-- Floating phone badge -->
+                <div class="absolute -bottom-6 -left-4 bg-white rounded-2xl p-4 shadow-[0_20px_50px_-12px_rgba(106,158,143,.2)] border border-[#6A9E8F]/12">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-[#F0F7F4] flex items-center justify-center flex-shrink-0">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8 19.79 19.79 0 01.4 2.12 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16z"/></svg>
+                    </div>
+                    <div>
+                      <div class="text-[#3D4F4A] font-semibold text-sm">+33 4 42 83 17 42</div>
+                      <div class="text-[#7A9490] text-xs">Consultations sur RDV</div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Floating slot badge -->
+                <div class="absolute -top-5 -right-4 bg-[#6A9E8F] text-white rounded-2xl p-4 shadow-[0_16px_40px_-8px_rgba(106,158,143,.38)]">
+                  <div class="text-xs font-medium opacity-80 mb-0.5">Prochain créneau</div>
+                  <div class="font-serif text-base font-medium">Aujourd'hui à 17h</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BANDEAU RASSURANT -->
+      <section class="bg-[#F0F7F4] border-y border-[#6A9E8F]/12 py-12">
+        <div class="max-w-7xl mx-auto px-6 sm:px-8">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-4">
+            <div class="gsap-fade flex items-center gap-4">
+              <div class="w-11 h-11 rounded-full bg-white shadow-sm flex items-center justify-center flex-shrink-0">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              </div>
+              <span class="text-[#3D4F4A] font-medium text-sm leading-snug">Consultations le jour même si disponible</span>
+            </div>
+            <div class="gsap-fade flex items-center gap-4 sm:border-x border-[#6A9E8F]/12 sm:px-6">
+              <div class="w-11 h-11 rounded-full bg-white shadow-sm flex items-center justify-center flex-shrink-0">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              </div>
+              <span class="text-[#3D4F4A] font-medium text-sm leading-snug">Ordonnances disponibles en ligne</span>
+            </div>
+            <div class="gsap-fade flex items-center gap-4">
+              <div class="w-11 h-11 rounded-full bg-white shadow-sm flex items-center justify-center flex-shrink-0">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+              </div>
+              <span class="text-[#3D4F4A] font-medium text-sm leading-snug">Suivi personnalisé sur le long terme</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SERVICES RAPIDES -->
+      <section class="py-36 bg-white">
+        <div class="max-w-7xl mx-auto px-6 sm:px-8">
+          <div class="mb-16 gsap-fade">
+            <div class="section-sep"></div>
+            <h2 class="font-serif text-[clamp(2.2rem,3.8vw,3rem)] text-[#3D4F4A] mb-4">Nos domaines d'intervention</h2>
+            <p class="text-[#7A9490] text-base max-w-[50ch] leading-[1.8]">Un accompagnement complet pour chaque étape de votre parcours de santé.</p>
+          </div>
+
+          <!-- Asymmetric bento grid -->
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-5">
+            <div class="gsap-fade card-hover card-spotlight bg-white border border-[#6A9E8F]/15 rounded-2xl p-8 md:col-span-3 cursor-pointer" onclick="showPage('soins')">
+              <div class="w-12 h-12 rounded-2xl bg-[#F0F7F4] flex items-center justify-center mb-7">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              </div>
+              <h3 class="font-serif text-2xl text-[#3D4F4A] mb-3">Médecine générale</h3>
+              <p class="text-[#7A9490] text-sm leading-[1.8]">Prise en charge de toutes pathologies courantes. Diagnostic clinique rigoureux et orientation vers des spécialistes si nécessaire.</p>
+            </div>
+            <div class="gsap-fade card-hover card-spotlight bg-[#F0F7F4] border border-[#6A9E8F]/15 rounded-2xl p-8 md:col-span-2 cursor-pointer" onclick="showPage('soins')">
+              <div class="w-12 h-12 rounded-2xl bg-white flex items-center justify-center mb-7">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </div>
+              <h3 class="font-serif text-2xl text-[#3D4F4A] mb-3">Maladies chroniques</h3>
+              <p class="text-[#7A9490] text-sm leading-[1.8]">Suivi régulier du diabète, hypertension et pathologies longues durée.</p>
+            </div>
+            <div class="gsap-fade card-hover card-spotlight bg-[#E8F4F8] border border-[#6A9E8F]/15 rounded-2xl p-8 md:col-span-2 cursor-pointer" onclick="showPage('soins')">
+              <div class="w-12 h-12 rounded-2xl bg-white flex items-center justify-center mb-7">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
+              </div>
+              <h3 class="font-serif text-2xl text-[#3D4F4A] mb-3">Certificats médicaux</h3>
+              <p class="text-[#7A9490] text-sm leading-[1.8]">Sport, permis, aptitude professionnelle et documents officiels.</p>
+            </div>
+            <div class="gsap-fade card-hover bg-white border border-[#6A9E8F]/15 rounded-2xl p-8 md:col-span-3 cursor-pointer" onclick="showPage('soins')">
+              <div class="w-12 h-12 rounded-2xl bg-[#F0F7F4] flex items-center justify-center mb-7">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+              </div>
+              <h3 class="font-serif text-2xl text-[#3D4F4A] mb-3">Bilans de santé complets</h3>
+              <p class="text-[#7A9490] text-sm leading-[1.8]">Évaluation globale, dépistages personnalisés et bilan annuel adapté à votre profil et vos facteurs de risque.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHIFFRES CLÉS -->
+      <div class="border-y border-[#6A9E8F]/10 bg-[#F0F7F4] py-14">
+        <div class="max-w-7xl mx-auto px-6 sm:px-8">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-4">
+            <div class="text-center">
+              <div class="font-serif text-[2.4rem] text-[#6A9E8F] leading-none mb-2">10<span class="text-2xl">+</span></div>
+              <div class="text-[#7A9490] text-xs uppercase tracking-widest font-medium">Années d'expérience</div>
+            </div>
+            <div class="text-center md:border-x border-[#6A9E8F]/12">
+              <div class="font-serif text-[2.4rem] text-[#6A9E8F] leading-none mb-2">1&thinsp;200</div>
+              <div class="text-[#7A9490] text-xs uppercase tracking-widest font-medium">Patients suivis</div>
+            </div>
+            <div class="text-center md:border-r border-[#6A9E8F]/12">
+              <div class="font-serif text-[2.4rem] text-[#6A9E8F] leading-none mb-2">6</div>
+              <div class="text-[#7A9490] text-xs uppercase tracking-widest font-medium">Domaines de soins</div>
+            </div>
+            <div class="text-center">
+              <div class="font-serif text-[2.4rem] text-[#6A9E8F] leading-none mb-2">48<span class="text-2xl">h</span></div>
+              <div class="text-[#7A9490] text-xs uppercase tracking-widest font-medium">Délai de rendez-vous</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CTA BLOC -->
+      <section class="py-36 bg-white">
+        <div class="max-w-7xl mx-auto px-6 sm:px-8">
+          <div class="gsap-fade bg-gradient-to-br from-[#F0F7F4] to-[#E8F4F8] rounded-3xl px-10 md:px-18 py-20 flex flex-col md:flex-row items-center justify-between gap-10 border border-[#6A9E8F]/12" style="padding-left:clamp(2.5rem,6vw,4.5rem); padding-right:clamp(2.5rem,6vw,4.5rem);">
+            <div>
+              <h2 class="font-serif text-[clamp(1.9rem,3.2vw,2.8rem)] text-[#3D4F4A] mb-4 leading-[1.15]">Consultation disponible<br>sous 48h</h2>
+              <p class="text-[#7A9490] text-base max-w-[46ch] leading-[1.8]">Réservez votre créneau en ligne ou appelez directement le cabinet. Nouveaux patients bienvenus.</p>
+            </div>
+            <div class="flex-shrink-0">
+              <button onclick="showPage('contact')"
+                class="btn bg-[#6A9E8F] text-white px-10 py-4 rounded-full text-base font-medium hover:bg-[#4A7E6F] whitespace-nowrap flex items-center gap-2">
+                Prendre rendez-vous
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /page-accueil -->
+
+
+    <!-- ████████████████████████████████████████████████████
+         PAGE 2 — SOINS & SERVICES
+    ████████████████████████████████████████████████████ -->
+    <div id="page-soins" class="page">
+
+      <section class="pt-28 pb-20 bg-white">
+        <div class="max-w-7xl mx-auto px-6 sm:px-8">
+          <div class="max-w-2xl gsap-fade">
+            <div class="inline-flex items-center gap-2 bg-[#F0F7F4] border border-[#6A9E8F]/20 rounded-full px-4 py-1.5 text-[11px] font-medium text-[#6A9E8F] uppercase tracking-[.15em] mb-10">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#6A9E8F]"></span>
+              Catalogue de soins
+            </div>
+            <h1 class="font-serif text-[clamp(2.6rem,4.8vw,3.8rem)] text-[#3D4F4A] leading-[1.1] mb-6">Des soins adaptés à chaque patient</h1>
+            <p class="text-[#7A9490] text-lg leading-[1.8]">Une médecine globale et personnalisée, attentive à vos besoins spécifiques et à votre parcours de vie.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 fiches services -->
+      <section class="pb-36 bg-white">
+        <div class="max-w-7xl mx-auto px-6 sm:px-8">
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+
+            <div class="gsap-fade card-hover card-spotlight bg-white border border-[#6A9E8F]/15 rounded-2xl p-9">
+              <div class="flex items-start justify-between gap-3 mb-2">
+                <div class="w-[52px] h-[52px] rounded-2xl bg-[#F0F7F4] flex items-center justify-center flex-shrink-0">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </div>
+                <span class="text-xs text-[#6A9E8F] bg-[#F0F7F4] px-3 py-1 rounded-full font-medium mt-1">20–30 min</span>
+              </div>
+              <h3 class="font-serif text-xl text-[#3D4F4A] mt-6 mb-3">Consultation générale</h3>
+              <p class="text-[#7A9490] text-sm leading-[1.8]">Prise en charge de toutes pathologies courantes : infections, douleurs, fatigue, troubles digestifs. Diagnostic clinique rigoureux et orientation si besoin vers des spécialistes.</p>
+            </div>
+
+            <div class="gsap-fade card-hover card-spotlight bg-white border border-[#6A9E8F]/15 rounded-2xl p-9">
+              <div class="flex items-start justify-between gap-3 mb-2">
+                <div class="w-[52px] h-[52px] rounded-2xl bg-[#E8F4F8] flex items-center justify-center flex-shrink-0">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                </div>
+                <span class="text-xs text-[#6A9E8F] bg-[#F0F7F4] px-3 py-1 rounded-full font-medium mt-1">30–45 min</span>
+              </div>
+              <h3 class="font-serif text-xl text-[#3D4F4A] mt-6 mb-3">Diabète & hypertension</h3>
+              <p class="text-[#7A9490] text-sm leading-[1.8]">Suivi régulier des maladies chroniques : glycémie, tension artérielle, adaptation des traitements, bilan annuel et prévention des complications.</p>
+            </div>
+
+            <div class="gsap-fade card-hover card-spotlight bg-white border border-[#6A9E8F]/15 rounded-2xl p-9">
+              <div class="flex items-start justify-between gap-3 mb-2">
+                <div class="w-[52px] h-[52px] rounded-2xl bg-[#F0F7F4] flex items-center justify-center flex-shrink-0">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <span class="text-xs text-[#6A9E8F] bg-[#F0F7F4] px-3 py-1 rounded-full font-medium mt-1">15–20 min</span>
+              </div>
+              <h3 class="font-serif text-xl text-[#3D4F4A] mt-6 mb-3">Vaccination & prévention</h3>
+              <p class="text-[#7A9490] text-sm leading-[1.8]">Calendrier vaccinal adulte et enfant, vaccins de voyage, grippe saisonnière. Bilan préventif personnalisé selon l'âge et les facteurs de risque.</p>
+            </div>
+
+            <div class="gsap-fade card-hover card-spotlight bg-white border border-[#6A9E8F]/15 rounded-2xl p-9">
+              <div class="flex items-start justify-between gap-3 mb-2">
+                <div class="w-[52px] h-[52px] rounded-2xl bg-[#E8F4F8] flex items-center justify-center flex-shrink-0">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+                </div>
+                <span class="text-xs text-[#6A9E8F] bg-[#F0F7F4] px-3 py-1 rounded-full font-medium mt-1">20–30 min</span>
+              </div>
+              <h3 class="font-serif text-xl text-[#3D4F4A] mt-6 mb-3">Médecine du sport</h3>
+              <p class="text-[#7A9490] text-sm leading-[1.8]">Certificats d'aptitude sportive, bilan de forme, conseils nutritionnels et prise en charge des blessures courantes liées à l'activité physique.</p>
+            </div>
+
+            <div class="gsap-fade card-hover card-spotlight bg-white border border-[#6A9E8F]/15 rounded-2xl p-9">
+              <div class="flex items-start justify-between gap-3 mb-2">
+                <div class="w-[52px] h-[52px] rounded-2xl bg-[#F0F7F4] flex items-center justify-center flex-shrink-0">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+                </div>
+                <span class="text-xs text-[#6A9E8F] bg-[#F0F7F4] px-3 py-1 rounded-full font-medium mt-1">30 min</span>
+              </div>
+              <h3 class="font-serif text-xl text-[#3D4F4A] mt-6 mb-3">Santé de la femme</h3>
+              <p class="text-[#7A9490] text-sm leading-[1.8]">Frottis cervicaux, contraception, suivi de début de grossesse, ménopause, dépistage des cancers gynécologiques et orientations spécialisées.</p>
+            </div>
+
+            <div class="gsap-fade card-hover card-spotlight bg-white border border-[#6A9E8F]/15 rounded-2xl p-9">
+              <div class="flex items-start justify-between gap-3 mb-2">
+                <div class="w-[52px] h-[52px] rounded-2xl bg-[#E8F4F8] flex items-center justify-center flex-shrink-0">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                </div>
+                <span class="text-xs text-[#6A9E8F] bg-[#F0F7F4] px-3 py-1 rounded-full font-medium mt-1">20–30 min</span>
+              </div>
+              <h3 class="font-serif text-xl text-[#3D4F4A] mt-6 mb-3">Suivi pédiatrique</h3>
+              <p class="text-[#7A9490] text-sm leading-[1.8]">Consultations courantes pour les enfants, bilans de croissance, vaccinations pédiatriques et conseils parentaux pour les 0–16 ans.</p>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- Comment ça se passe -->
+      <section class="py-36 bg-[#F0F7F4]">
+        <div class="max-w-7xl mx-auto px-6 sm:px-8">
+          <div class="mb-18 gsap-fade" style="margin-bottom:4.5rem">
+            <div class="section-sep"></div>
+            <h2 class="font-serif text-[clamp(2.2rem,3.8vw,3rem)] text-[#3D4F4A] mb-4">Comment ça se passe ?</h2>
+            <p class="text-[#7A9490] text-base max-w-[44ch] leading-[1.8]">Un parcours simple, bienveillant et rassurant en trois étapes.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+            <div class="gsap-fade">
+              <div class="flex items-center gap-4 mb-8">
+                <div class="w-12 h-12 rounded-full bg-[#6A9E8F] text-white flex items-center justify-center font-serif text-xl flex-shrink-0">1</div>
+                <div class="hidden md:block h-px bg-gradient-to-r from-[#6A9E8F]/35 to-transparent flex-1"></div>
+              </div>
+              <h3 class="font-serif text-xl text-[#3D4F4A] mb-4">Prise de rendez-vous</h3>
+              <p class="text-[#7A9490] text-sm leading-[1.85]">Par téléphone, en ligne ou directement au cabinet. Indiquez le motif de votre consultation pour une meilleure préparation de notre part.</p>
+            </div>
+            <div class="gsap-fade">
+              <div class="flex items-center gap-4 mb-8">
+                <div class="w-12 h-12 rounded-full bg-[#6A9E8F] text-white flex items-center justify-center font-serif text-xl flex-shrink-0">2</div>
+                <div class="hidden md:block h-px bg-gradient-to-r from-[#6A9E8F]/35 to-transparent flex-1"></div>
+              </div>
+              <h3 class="font-serif text-xl text-[#3D4F4A] mb-4">La consultation</h3>
+              <p class="text-[#7A9490] text-sm leading-[1.85]">Écoute attentive, examen clinique complet et diagnostic rigoureux. Ordonnances, arrêts de travail et orientations spécialisées si nécessaire.</p>
+            </div>
+            <div class="gsap-fade">
+              <div class="flex items-center gap-4 mb-8">
+                <div class="w-12 h-12 rounded-full bg-[#6A9E8F] text-white flex items-center justify-center font-serif text-xl flex-shrink-0">3</div>
+              </div>
+              <h3 class="font-serif text-xl text-[#3D4F4A] mb-4">Le suivi</h3>
+              <p class="text-[#7A9490] text-sm leading-[1.85]">Disponible par messagerie sécurisée pour vos questions post-consultation. Bilan de suivi planifié selon votre état de santé.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="py-24 bg-white text-center">
+        <div class="max-w-lg mx-auto px-6 gsap-fade">
+          <h2 class="font-serif text-[clamp(1.9rem,3.2vw,2.6rem)] text-[#3D4F4A] mb-5">Prêt à prendre soin de vous ?</h2>
+          <p class="text-[#7A9490] text-base mb-10 leading-[1.8]">Prenez rendez-vous dès aujourd'hui pour un suivi médical de qualité.</p>
+          <button onclick="showPage('contact')" class="btn bg-[#6A9E8F] text-white px-10 py-4 rounded-full text-base font-medium hover:bg-[#4A7E6F]">Prendre rendez-vous</button>
+        </div>
+      </section>
+
+    </div><!-- /page-soins -->
+
+
+    <!-- ████████████████████████████████████████████████████
+         PAGE 3 — À PROPOS
+    ████████████████████████████████████████████████████ -->
+    <div id="page-apropos" class="page">
+
+      <section class="py-32 bg-white">
+        <div class="max-w-7xl mx-auto px-6 sm:px-8">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-16 lg:gap-24 items-start">
+
+            <div class="gsap-fade">
+              <div class="inline-flex items-center gap-2 bg-[#F0F7F4] border border-[#6A9E8F]/20 rounded-full px-4 py-1.5 text-[11px] font-medium text-[#6A9E8F] uppercase tracking-[.15em] mb-10">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#6A9E8F]"></span>
+                Le cabinet
+              </div>
+              <h1 class="font-serif text-[clamp(2.6rem,4.8vw,3.6rem)] text-[#3D4F4A] leading-[1.1] mb-9">Votre médecin<br>de confiance</h1>
+              <p class="text-[#7A9490] text-lg leading-[1.85] mb-6">
+                Depuis 2015, le Dr. Sophie Lambert exerce la médecine générale à Aix-en-Provence avec une conviction profonde : chaque patient mérite une écoute complète et un suivi personnalisé dans la durée.
+              </p>
+              <p class="text-[#7A9490] text-base leading-[1.85] mb-6">
+                Formée à la Faculté de Médecine d'Aix-Marseille, titulaire d'un Diplôme Universitaire en nutrition, elle a développé une approche holistique qui prend en compte l'ensemble des dimensions de la santé — physique, émotionnelle et sociale.
+              </p>
+              <p class="text-[#7A9490] text-base leading-[1.85]">
+                Son cabinet, ouvert du lundi au samedi, accueille patients de tous âges dans un espace calme et bienveillant au cœur d'Aix-en-Provence.
+              </p>
+            </div>
+
+            <div class="gsap-fade flex flex-col items-center gap-7">
+              <div class="p-2 bg-[#F0F7F4] border border-[#6A9E8F]/15 rounded-[2.2rem] w-full max-w-xs mx-auto">
+                <div class="rounded-[calc(2.2rem-8px)] overflow-hidden aspect-[3/4] bg-gradient-to-br from-[#E8F4F8] to-[#F0F7F4] relative flex items-center justify-center">
+                  <img src="https://picsum.photos/seed/doctorportrait/400/533" alt="Dr. Sophie Lambert" class="w-full h-full object-cover absolute inset-0 opacity-55" style="mix-blend-mode:luminosity;">
+                  <div class="relative z-10 w-20 h-20 rounded-full bg-[#6A9E8F]/90 flex items-center justify-center text-white font-serif text-3xl shadow-lg">SL</div>
+                </div>
+              </div>
+
+              <!-- Stats with counter animation -->
+              <div class="grid grid-cols-2 gap-5 w-full max-w-xs">
+                <div class="bg-[#F0F7F4] rounded-2xl p-6 text-center border border-[#6A9E8F]/10">
+                  <div class="stat-num mb-1">
+                    <span data-counter="10" data-suffix="+">10+</span>
+                  </div>
+                  <div class="text-[#7A9490] text-xs leading-snug">années<br>d'expérience</div>
+                </div>
+                <div class="bg-[#E8F4F8] rounded-2xl p-6 text-center border border-[#6A9E8F]/10">
+                  <div class="stat-num mb-1">
+                    <span data-counter="1200" data-suffix="">1 200</span>
+                  </div>
+                  <div class="text-[#7A9490] text-xs leading-snug">patients<br>suivis</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Valeurs -->
+      <section class="py-32 bg-[#F0F7F4]">
+        <div class="max-w-7xl mx-auto px-6 sm:px-8">
+          <div class="mb-16 gsap-fade">
+            <div class="section-sep"></div>
+            <h2 class="font-serif text-[clamp(2.2rem,3.8vw,3rem)] text-[#3D4F4A]">Mes valeurs</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+            <div class="gsap-fade bg-white rounded-2xl p-9 border border-[#6A9E8F]/10">
+              <div class="w-12 h-12 rounded-full bg-[#F0F7F4] flex items-center justify-center mb-7">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0118 0v6"/><path d="M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3zM3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z"/></svg>
+              </div>
+              <h3 class="font-serif text-xl text-[#3D4F4A] mb-4">Écoute active</h3>
+              <p class="text-[#7A9490] text-sm leading-[1.85]">Chaque consultation commence par un dialogue ouvert. Votre ressenti, vos inquiétudes et votre histoire personnelle sont au cœur du diagnostic.</p>
+            </div>
+            <div class="gsap-fade bg-white rounded-2xl p-9 border border-[#6A9E8F]/10">
+              <div class="w-12 h-12 rounded-full bg-[#E8F4F8] flex items-center justify-center mb-7">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <h3 class="font-serif text-xl text-[#3D4F4A] mb-4">Médecine préventive</h3>
+              <p class="text-[#7A9490] text-sm leading-[1.85]">Anticiper plutôt que subir. Dépistages réguliers, éducation thérapeutique et bilans personnalisés pour protéger votre capital santé.</p>
+            </div>
+            <div class="gsap-fade bg-white rounded-2xl p-9 border border-[#6A9E8F]/10">
+              <div class="w-12 h-12 rounded-full bg-[#F0F7F4] flex items-center justify-center mb-7">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8 19.79 19.79 0 01.4 2.12 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16z"/></svg>
+              </div>
+              <h3 class="font-serif text-xl text-[#3D4F4A] mb-4">Disponibilité</h3>
+              <p class="text-[#7A9490] text-sm leading-[1.85]">Consultations le jour même si possible, messagerie sécurisée et suivi entre les rendez-vous. Votre santé ne peut pas attendre.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Timeline -->
+      <section class="py-32 bg-white">
+        <div class="max-w-4xl mx-auto px-6 sm:px-8">
+          <div class="mb-14 gsap-fade">
+            <div class="section-sep"></div>
+            <h2 class="font-serif text-[clamp(2.2rem,3.8vw,3rem)] text-[#3D4F4A] mb-3">Parcours & formations</h2>
+            <p class="text-[#7A9490] text-base leading-[1.8]">Un engagement constant vers l'excellence médicale.</p>
+          </div>
+          <div class="border-l-2 border-[#6A9E8F]/20 pl-10 space-y-11">
+
+            <div class="relative gsap-fade">
+              <div class="timeline-dot"></div>
+              <div class="text-[11px] text-[#6A9E8F] font-semibold uppercase tracking-widest mb-1.5">2002 – 2008</div>
+              <h3 class="font-serif text-lg text-[#3D4F4A] mb-1.5">Doctorat en Médecine</h3>
+              <p class="text-[#7A9490] text-sm leading-[1.8]">Faculté de Médecine Aix-Marseille — Thèse sur les pathologies chroniques en médecine de ville</p>
+            </div>
+
+            <div class="relative gsap-fade">
+              <div class="timeline-dot"></div>
+              <div class="text-[11px] text-[#6A9E8F] font-semibold uppercase tracking-widest mb-1.5">2009 – 2010</div>
+              <h3 class="font-serif text-lg text-[#3D4F4A] mb-1.5">DU Nutrition Clinique</h3>
+              <p class="text-[#7A9490] text-sm leading-[1.8]">Université de Montpellier — Spécialisation en micronutrition et diététique médicale</p>
+            </div>
+
+            <div class="relative gsap-fade">
+              <div class="timeline-dot"></div>
+              <div class="text-[11px] text-[#6A9E8F] font-semibold uppercase tracking-widest mb-1.5">2010 – 2015</div>
+              <h3 class="font-serif text-lg text-[#3D4F4A] mb-1.5">Cabinet de groupe pluridisciplinaire</h3>
+              <p class="text-[#7A9490] text-sm leading-[1.8]">Maison de santé de Toulon — 5 ans de pratique en équipe pluriprofessionnelle (infirmiers, kinésithérapeutes, diététiciens)</p>
+            </div>
+
+            <div class="relative gsap-fade">
+              <div class="timeline-dot"></div>
+              <div class="text-[11px] text-[#6A9E8F] font-semibold uppercase tracking-widest mb-1.5">2015 – Aujourd'hui</div>
+              <h3 class="font-serif text-lg text-[#3D4F4A] mb-1.5">Cabinet libéral à Aix-en-Provence</h3>
+              <p class="text-[#7A9490] text-sm leading-[1.8]">Secteur 2 — Médecin traitant pour plus de 1 200 patients — Formations médicales continues (FMC) annuelles</p>
+            </div>
+
+            <div class="relative gsap-fade">
+              <div class="timeline-dot" style="background:rgba(106,158,143,.4);"></div>
+              <div class="text-[11px] text-[#6A9E8F] font-semibold uppercase tracking-widest mb-1.5">2022</div>
+              <h3 class="font-serif text-lg text-[#3D4F4A] mb-1.5">Certification Télémédecine</h3>
+              <p class="text-[#7A9490] text-sm leading-[1.8]">Formation aux outils de téléconsultation et à la coordination des soins à distance</p>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /page-apropos -->
+
+
+    <!-- ████████████████████████████████████████████████████
+         PAGE 4 — INFOS PRATIQUES
+    ████████████████████████████████████████████████████ -->
+    <div id="page-infos" class="page">
+
+      <section class="py-32 bg-white">
+        <div class="max-w-7xl mx-auto px-6 sm:px-8">
+
+          <div class="mb-18 gsap-fade" style="margin-bottom:4.5rem">
+            <div class="inline-flex items-center gap-2 bg-[#F0F7F4] border border-[#6A9E8F]/20 rounded-full px-4 py-1.5 text-[11px] font-medium text-[#6A9E8F] uppercase tracking-[.15em] mb-10">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#6A9E8F]"></span>
+              Organisation
+            </div>
+            <h1 class="font-serif text-[clamp(2.6rem,4.8vw,3.8rem)] text-[#3D4F4A] leading-[1.1]">Infos pratiques</h1>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+
+            <!-- Horaires -->
+            <div class="gsap-fade">
+              <h2 class="font-serif text-2xl text-[#3D4F4A] mb-7">Horaires du cabinet</h2>
+              <div class="bg-white border border-[#6A9E8F]/15 rounded-2xl overflow-hidden">
+                <div class="grid grid-cols-3 bg-[#F0F7F4] px-6 py-4 text-[11px] font-semibold text-[#3D4F4A] uppercase tracking-widest">
+                  <span>Jour</span><span>Matin</span><span>Après-midi</span>
+                </div>
+                <div class="divide-y divide-[#6A9E8F]/8">
+                  <div class="grid grid-cols-3 px-6 py-4 hover:bg-[#F0F7F4]/50 transition-colors"><span class="font-medium text-[#3D4F4A] text-sm">Lundi</span><span class="text-[#7A9490] text-sm">8h30–12h30</span><span class="text-[#7A9490] text-sm">14h–18h30</span></div>
+                  <div class="grid grid-cols-3 px-6 py-4 hover:bg-[#F0F7F4]/50 transition-colors"><span class="font-medium text-[#3D4F4A] text-sm">Mardi</span><span class="text-[#7A9490] text-sm">8h30–12h30</span><span class="text-[#7A9490] text-sm">14h–18h30</span></div>
+                  <div class="grid grid-cols-3 px-6 py-4 hover:bg-[#F0F7F4]/50 transition-colors"><span class="font-medium text-[#3D4F4A] text-sm">Mercredi</span><span class="text-[#7A9490] text-sm">8h30–12h30</span><span class="text-[#3D4F4A]/30 text-xs italic">Fermé</span></div>
+                  <div class="grid grid-cols-3 px-6 py-4 hover:bg-[#F0F7F4]/50 transition-colors"><span class="font-medium text-[#3D4F4A] text-sm">Jeudi</span><span class="text-[#7A9490] text-sm">8h30–12h30</span><span class="text-[#7A9490] text-sm">14h–18h30</span></div>
+                  <div class="grid grid-cols-3 px-6 py-4 hover:bg-[#F0F7F4]/50 transition-colors"><span class="font-medium text-[#3D4F4A] text-sm">Vendredi</span><span class="text-[#7A9490] text-sm">8h30–12h30</span><span class="text-[#7A9490] text-sm">14h–17h</span></div>
+                  <div class="grid grid-cols-3 px-6 py-4 hover:bg-[#F0F7F4]/50 transition-colors"><span class="font-medium text-[#3D4F4A] text-sm">Samedi</span><span class="text-[#7A9490] text-sm">9h–12h</span><span class="text-[#3D4F4A]/30 text-xs italic">Fermé</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Accès -->
+            <div class="gsap-fade">
+              <h2 class="font-serif text-2xl text-[#3D4F4A] mb-7">Accès & localisation</h2>
+              <div class="bg-white border border-[#6A9E8F]/15 rounded-2xl p-7 space-y-6">
+                <div class="flex items-start gap-4">
+                  <div class="w-10 h-10 rounded-xl bg-[#F0F7F4] flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  </div>
+                  <div>
+                    <div class="font-medium text-[#3D4F4A] text-sm mb-1.5">Adresse</div>
+                    <div class="text-[#7A9490] text-sm leading-[1.75]">12 Rue des Platanes<br>13100 Aix-en-Provence<br>Résidence Les Cerisiers, RDC Gauche</div>
+                  </div>
+                </div>
+                <div class="border-t border-[#6A9E8F]/8 pt-5 flex items-start gap-4">
+                  <div class="w-10 h-10 rounded-xl bg-[#F0F7F4] flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                  </div>
+                  <div>
+                    <div class="font-medium text-[#3D4F4A] text-sm mb-1.5">Transports en commun</div>
+                    <div class="text-[#7A9490] text-sm leading-[1.75]">Ligne 5 — Arrêt « Platanes » (2 min)<br>Ligne 12 — Arrêt « Thermes Sextius » (4 min)</div>
+                  </div>
+                </div>
+                <div class="border-t border-[#6A9E8F]/8 pt-5 flex items-start gap-4">
+                  <div class="w-10 h-10 rounded-xl bg-[#F0F7F4] flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h11a2 2 0 012 2v3"/><rect x="9" y="11" width="14" height="10" rx="2"/></svg>
+                  </div>
+                  <div>
+                    <div class="font-medium text-[#3D4F4A] text-sm mb-1.5">Stationnement</div>
+                    <div class="text-[#7A9490] text-sm leading-[1.75]">Parking gratuit en bas de l'immeuble<br>Parking payant Cardeurs à 200 m</div>
+                  </div>
+                </div>
+                <div class="border-t border-[#6A9E8F]/8 pt-5 flex items-start gap-4">
+                  <div class="w-10 h-10 rounded-xl bg-[#F0F7F4] flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+                  </div>
+                  <div>
+                    <div class="font-medium text-[#3D4F4A] text-sm mb-1.5">Accès PMR</div>
+                    <div class="text-[#7A9490] text-sm leading-[1.75]">Cabinet de plain-pied, rampe d'accès disponible. Place réservée PMR devant l'entrée.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tarifs -->
+            <div class="gsap-fade">
+              <h2 class="font-serif text-2xl text-[#3D4F4A] mb-7">Tarifs & remboursements</h2>
+              <div class="bg-white border border-[#6A9E8F]/15 rounded-2xl p-7">
+                <div class="bg-[#F0F7F4] rounded-xl p-5 mb-5">
+                  <div class="flex justify-between items-center mb-1.5">
+                    <span class="font-medium text-[#3D4F4A] text-sm">Consultation générale</span>
+                    <span class="font-serif text-xl text-[#6A9E8F]">30 €</span>
+                  </div>
+                  <div class="text-xs text-[#7A9490]">Remboursement Séc. Sociale : 25 € (taux standard)</div>
+                </div>
+                <div class="divide-y divide-[#6A9E8F]/8">
+                  <div class="flex justify-between py-4"><span class="text-[#3D4F4A] text-sm">Dépassement d'honoraires</span><span class="text-[#3D4F4A] text-sm font-medium">5–20 €</span></div>
+                  <div class="flex justify-between py-4"><span class="text-[#3D4F4A] text-sm">Carte Vitale</span><span class="text-[#6A9E8F] text-sm font-medium">Acceptée</span></div>
+                  <div class="flex justify-between py-4"><span class="text-[#3D4F4A] text-sm">Mutuelles complémentaires</span><span class="text-[#6A9E8F] text-sm font-medium">Toutes mutuelles</span></div>
+                  <div class="flex justify-between py-4"><span class="text-[#3D4F4A] text-sm">Tiers payant</span><span class="text-[#6A9E8F] text-sm font-medium">Sur justificatif</span></div>
+                </div>
+                <div class="bg-[#E8F4F8] rounded-xl p-4 mt-5">
+                  <p class="text-xs text-[#7A9490] leading-[1.75]">Cabinet en Secteur 2. Les dépassements d'honoraires font l'objet d'une entente directe, conformément à la réglementation Ameli.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- FAQ -->
+            <div class="gsap-fade">
+              <h2 class="font-serif text-2xl text-[#3D4F4A] mb-7">Questions fréquentes</h2>
+              <div class="space-y-3">
+
+                <details class="bg-white border border-[#6A9E8F]/15 rounded-2xl overflow-hidden">
+                  <summary class="flex items-center justify-between p-6 cursor-pointer">
+                    <span class="font-medium text-[#3D4F4A] text-sm pr-4">Comment prendre rendez-vous ?</span>
+                    <span class="faq-icon w-7 h-7 rounded-full bg-[#F0F7F4] flex items-center justify-center flex-shrink-0 text-[#6A9E8F] text-xl leading-none font-light">+</span>
+                  </summary>
+                  <div class="px-6 pb-6 text-[#7A9490] text-sm leading-[1.8] border-t border-[#6A9E8F]/10 pt-4">
+                    Par téléphone au +33 4 42 83 17 42 (lun–ven, 9h–12h), via Doctolib, ou directement au cabinet. Les nouveaux patients sont bienvenus.
+                  </div>
+                </details>
+
+                <details class="bg-white border border-[#6A9E8F]/15 rounded-2xl overflow-hidden">
+                  <summary class="flex items-center justify-between p-6 cursor-pointer">
+                    <span class="font-medium text-[#3D4F4A] text-sm pr-4">Que faire en cas d'urgence médicale ?</span>
+                    <span class="faq-icon w-7 h-7 rounded-full bg-[#F0F7F4] flex items-center justify-center flex-shrink-0 text-[#6A9E8F] text-xl leading-none font-light">+</span>
+                  </summary>
+                  <div class="px-6 pb-6 text-[#7A9490] text-sm leading-[1.8] border-t border-[#6A9E8F]/10 pt-4">
+                    En cas d'urgence vitale, composez le 15 (SAMU) ou le 18 (Pompiers) immédiatement. Pour une urgence non vitale hors horaires, contactez le 15 ou rendez-vous aux urgences du CHU de la Timone.
+                  </div>
+                </details>
+
+                <details class="bg-white border border-[#6A9E8F]/15 rounded-2xl overflow-hidden">
+                  <summary class="flex items-center justify-between p-6 cursor-pointer">
+                    <span class="font-medium text-[#3D4F4A] text-sm pr-4">La téléconsultation est-elle disponible ?</span>
+                    <span class="faq-icon w-7 h-7 rounded-full bg-[#F0F7F4] flex items-center justify-center flex-shrink-0 text-[#6A9E8F] text-xl leading-none font-light">+</span>
+                  </summary>
+                  <div class="px-6 pb-6 text-[#7A9490] text-sm leading-[1.8] border-t border-[#6A9E8F]/10 pt-4">
+                    Oui, pour les patients établis du cabinet. Renouvellements d'ordonnances et consultations de suivi via une plateforme sécurisée. Un lien de connexion vous est envoyé par SMS avant la séance.
+                  </div>
+                </details>
+
+                <details class="bg-white border border-[#6A9E8F]/15 rounded-2xl overflow-hidden">
+                  <summary class="flex items-center justify-between p-6 cursor-pointer">
+                    <span class="font-medium text-[#3D4F4A] text-sm pr-4">Puis-je choisir le Dr. Lambert comme médecin traitant ?</span>
+                    <span class="faq-icon w-7 h-7 rounded-full bg-[#F0F7F4] flex items-center justify-center flex-shrink-0 text-[#6A9E8F] text-xl leading-none font-light">+</span>
+                  </summary>
+                  <div class="px-6 pb-6 text-[#7A9490] text-sm leading-[1.8] border-t border-[#6A9E8F]/10 pt-4">
+                    Oui, le Dr. Lambert accepte de nouveaux patients médecins traitants. Complétez le formulaire Ameli lors de votre première consultation ou depuis votre espace Ameli en ligne.
+                  </div>
+                </details>
+
+                <details class="bg-white border border-[#6A9E8F]/15 rounded-2xl overflow-hidden">
+                  <summary class="flex items-center justify-between p-6 cursor-pointer">
+                    <span class="font-medium text-[#3D4F4A] text-sm pr-4">Quels documents apporter pour une première consultation ?</span>
+                    <span class="faq-icon w-7 h-7 rounded-full bg-[#F0F7F4] flex items-center justify-center flex-shrink-0 text-[#6A9E8F] text-xl leading-none font-light">+</span>
+                  </summary>
+                  <div class="px-6 pb-6 text-[#7A9490] text-sm leading-[1.8] border-t border-[#6A9E8F]/10 pt-4">
+                    Carte Vitale, pièce d'identité, carnet de santé si disponible, ordonnances en cours et résultats d'examens récents.
+                  </div>
+                </details>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /page-infos -->
+
+
+    <!-- ████████████████████████████████████████████████████
+         PAGE 5 — CONTACT
+    ████████████████████████████████████████████████████ -->
+    <div id="page-contact" class="page">
+
+      <section class="py-32 bg-white">
+        <div class="max-w-7xl mx-auto px-6 sm:px-8">
+
+          <div class="mb-18 gsap-fade" style="margin-bottom:4.5rem">
+            <div class="inline-flex items-center gap-2 bg-[#F0F7F4] border border-[#6A9E8F]/20 rounded-full px-4 py-1.5 text-[11px] font-medium text-[#6A9E8F] uppercase tracking-[.15em] mb-10">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#6A9E8F]"></span>
+              Nous contacter
+            </div>
+            <h1 class="font-serif text-[clamp(2.6rem,4.8vw,3.8rem)] text-[#3D4F4A] leading-[1.1]">Prenons contact</h1>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-14">
+
+            <!-- Left -->
+            <div class="space-y-6 gsap-fade">
+
+              <div class="bg-white border border-[#6A9E8F]/15 rounded-2xl p-7">
+                <h2 class="font-serif text-xl text-[#3D4F4A] mb-6">Informations du cabinet</h2>
+                <div class="space-y-5">
+                  <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-[#F0F7F4] flex items-center justify-center flex-shrink-0">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8 19.79 19.79 0 01.4 2.12 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16z"/></svg>
+                    </div>
+                    <div>
+                      <div class="text-xs text-[#7A9490] mb-0.5">Téléphone</div>
+                      <div class="text-[#3D4F4A] font-medium text-sm">+33 4 42 83 17 42</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-4 border-t border-[#6A9E8F]/8 pt-4">
+                    <div class="w-10 h-10 rounded-xl bg-[#F0F7F4] flex items-center justify-center flex-shrink-0">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    </div>
+                    <div>
+                      <div class="text-xs text-[#7A9490] mb-0.5">Email</div>
+                      <div class="text-[#3D4F4A] font-medium text-sm">cabinet.lambert@medecinville.fr</div>
+                    </div>
+                  </div>
+                  <div class="flex items-start gap-4 border-t border-[#6A9E8F]/8 pt-4">
+                    <div class="w-10 h-10 rounded-xl bg-[#F0F7F4] flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    </div>
+                    <div>
+                      <div class="text-xs text-[#7A9490] mb-0.5">Adresse</div>
+                      <div class="text-[#3D4F4A] font-medium text-sm leading-[1.75]">12 Rue des Platanes<br>13100 Aix-en-Provence</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Carte style Google Maps -->
+              <div class="relative rounded-2xl overflow-hidden border border-gray-200/80 shadow-sm" style="height:220px;">
+                <svg viewBox="0 0 580 220" xmlns="http://www.w3.org/2000/svg" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+                  <!-- Fond terrain beige Google Maps -->
+                  <rect width="580" height="220" fill="#f2ede6"/>
+                  <!-- Îlots/bâtiments -->
+                  <rect x="0" y="0" width="110" height="78" fill="#e4ddd5" rx="1"/>
+                  <rect x="120" y="0" width="145" height="62" fill="#e4ddd5" rx="1"/>
+                  <rect x="275" y="0" width="125" height="72" fill="#e4ddd5" rx="1"/>
+                  <rect x="410" y="0" width="170" height="80" fill="#e4ddd5" rx="1"/>
+                  <rect x="0" y="98" width="95" height="72" fill="#e4ddd5" rx="1"/>
+                  <rect x="0" y="180" width="120" height="40" fill="#e4ddd5" rx="1"/>
+                  <rect x="320" y="100" width="90" height="65" fill="#e4ddd5" rx="1"/>
+                  <rect x="420" y="95" width="160" height="75" fill="#e4ddd5" rx="1"/>
+                  <rect x="320" y="175" width="260" height="45" fill="#e4ddd5" rx="1"/>
+                  <rect x="135" y="180" width="175" height="40" fill="#e4ddd5" rx="1"/>
+                  <!-- Parc vert -->
+                  <rect x="110" y="78" width="110" height="85" fill="#c8dba8" rx="3"/>
+                  <rect x="118" y="86" width="30" height="30" fill="#b8ce98" rx="2" opacity=".7"/>
+                  <rect x="158" y="92" width="22" height="22" fill="#b8ce98" rx="2" opacity=".7"/>
+                  <rect x="130" y="124" width="26" height="20" fill="#b8ce98" rx="2" opacity=".7"/>
+                  <!-- Routes principales (blanc) -->
+                  <rect x="0" y="84" width="580" height="14" fill="white"/>
+                  <rect x="110" y="0" width="14" height="220" fill="white"/>
+                  <rect x="315" y="0" width="14" height="220" fill="white"/>
+                  <!-- Routes secondaires -->
+                  <rect x="0" y="172" width="580" height="8" fill="white" opacity=".9"/>
+                  <rect x="220" y="0" width="8" height="220" fill="white" opacity=".85"/>
+                  <rect x="415" y="0" width="8" height="220" fill="white" opacity=".85"/>
+                  <!-- Tirets centre voie -->
+                  <line x1="0" y1="91" x2="580" y2="91" stroke="#fcd34d" stroke-width=".7" stroke-dasharray="18,13" opacity=".55"/>
+                  <line x1="117" y1="0" x2="117" y2="220" stroke="#fcd34d" stroke-width=".7" stroke-dasharray="18,13" opacity=".55"/>
+                  <line x1="322" y1="0" x2="322" y2="220" stroke="#fcd34d" stroke-width=".7" stroke-dasharray="18,13" opacity=".55"/>
+                  <!-- Ombre du marqueur -->
+                  <ellipse cx="224" cy="96" rx="9" ry="3.5" fill="rgba(0,0,0,.18)"/>
+                  <!-- Marqueur pin Google style -->
+                  <path d="M224 52 C210 52 200 62 200 75 C200 88 224 108 224 108 C224 108 248 88 248 75 C248 62 238 52 224 52Z" fill="#6A9E8F" filter="drop-shadow(0 2px 4px rgba(0,0,0,.2))"/>
+                  <circle cx="224" cy="74" r="7" fill="white"/>
+                  <!-- Copyright style Google -->
+                  <text x="6" y="214" font-size="7.5" fill="rgba(0,0,0,.32)" font-family="sans-serif">Données cartographiques © 2025 Google</text>
+                  <!-- Boutons zoom style Google -->
+                  <rect x="540" y="85" width="26" height="26" rx="3" fill="white" filter="drop-shadow(0 1px 3px rgba(0,0,0,.15))"/>
+                  <text x="553" y="103" font-size="16" fill="#666" font-family="sans-serif" text-anchor="middle">+</text>
+                  <rect x="540" y="114" width="26" height="26" rx="3" fill="white" filter="drop-shadow(0 1px 3px rgba(0,0,0,.15))"/>
+                  <line x1="547" y1="127" x2="559" y2="127" stroke="#666" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+
+                <!-- Info card style Google Maps -->
+                <div class="absolute bottom-3 left-3 bg-white rounded-xl shadow-[0_4px_16px_rgba(0,0,0,.15)] p-3 flex items-start gap-2.5 border border-gray-100/80" style="max-width:200px;">
+                  <div class="w-7 h-7 rounded-lg bg-[#F0F7F4] flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  </div>
+                  <div>
+                    <div class="font-semibold text-[#3D4F4A] text-xs leading-tight">Dr. Sophie Lambert</div>
+                    <div class="text-[10px] text-gray-400 leading-snug mt-0.5">12 Rue des Platanes<br>Aix-en-Provence</div>
+                  </div>
+                </div>
+
+                <!-- Bouton Itinéraire style Google -->
+                <a href="https://maps.google.com/?q=Aix-en-Provence" target="_blank" rel="noopener"
+                   class="absolute top-3 right-3 bg-white rounded-lg shadow-[0_2px_8px_rgba(0,0,0,.12)] px-3 py-1.5 text-[11px] font-medium text-[#3D4F4A] flex items-center gap-1.5 hover:bg-gray-50 transition-colors border border-gray-100/80">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#6A9E8F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                  Itinéraire
+                </a>
+              </div>
+
+              <!-- Urgences -->
+              <div class="bg-red-50 border border-red-100 rounded-2xl p-7">
+                <div class="flex items-center gap-3 mb-4">
+                  <div class="w-9 h-9 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                  </div>
+                  <h3 class="font-serif text-lg text-red-700">Urgences médicales</h3>
+                </div>
+                <p class="text-red-600/80 text-sm leading-[1.8] mb-5">En cas d'urgence vitale, n'attendez pas. Composez immédiatement le 15 (SAMU).</p>
+                <div class="flex flex-wrap gap-3">
+                  <a href="tel:15" class="inline-flex items-center gap-2 bg-red-600 text-white px-4 py-2.5 rounded-full text-sm font-medium hover:bg-red-700 transition-colors">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8 19.79 19.79 0 01.4 2.12 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16z"/></svg>
+                    SAMU — 15
+                  </a>
+                  <a href="tel:18" class="inline-flex items-center gap-2 bg-white border border-red-200 text-red-600 px-4 py-2.5 rounded-full text-sm font-medium hover:bg-red-50 transition-colors">Pompiers — 18</a>
+                  <a href="tel:3114" class="inline-flex items-center gap-2 bg-white border border-red-200 text-red-600 px-4 py-2.5 rounded-full text-sm font-medium hover:bg-red-50 transition-colors">Crise — 3114</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Formulaire avec labels flottants -->
+            <div class="gsap-fade">
+              <div class="bg-white border border-[#6A9E8F]/15 rounded-2xl p-9">
+                <h2 class="font-serif text-2xl text-[#3D4F4A] mb-1.5">Envoyer un message</h2>
+                <p class="text-[#7A9490] text-sm mb-9 leading-relaxed">Nous vous répondons sous 24 heures ouvrées.</p>
+
+                <form id="contact-form" onsubmit="handleSubmit(event)" class="space-y-5" novalidate>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Nom flottant -->
+                    <div class="float-group">
+                      <input id="nom" name="nom" type="text" required autocomplete="family-name" placeholder=" " class="form-input">
+                      <label for="nom" class="float-label">Nom <span class="text-red-400">*</span></label>
+                    </div>
+                    <!-- Prénom flottant -->
+                    <div class="float-group">
+                      <input id="prenom" name="prenom" type="text" required autocomplete="given-name" placeholder=" " class="form-input">
+                      <label for="prenom" class="float-label">Prénom <span class="text-red-400">*</span></label>
+                    </div>
+                  </div>
+
+                  <!-- Email flottant -->
+                  <div class="float-group">
+                    <input id="email" name="email" type="email" required autocomplete="email" placeholder=" " class="form-input">
+                    <label for="email" class="float-label">Email <span class="text-red-400">*</span></label>
+                  </div>
+
+                  <!-- Téléphone flottant -->
+                  <div class="float-group">
+                    <input id="telephone" name="telephone" type="tel" autocomplete="tel" placeholder=" " class="form-input">
+                    <label for="telephone" class="float-label">Téléphone</label>
+                  </div>
+
+                  <!-- Motif (select classique) -->
+                  <div class="space-y-1.5">
+                    <label for="motif" class="block text-sm font-medium text-[#3D4F4A]">Motif <span class="text-red-400">*</span></label>
+                    <select id="motif" name="motif" required class="form-input cursor-pointer appearance-none"
+                      style="background-image:url(\"data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236A9E8F' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e\"); background-position:right .75rem center; background-repeat:no-repeat; background-size:1.2em 1.2em; padding-right:2.5rem; padding-top:.8rem; padding-bottom:.8rem;">
+                      <option value="" disabled selected>Choisir un motif…</option>
+                      <option value="nouveau">Nouveau patient</option>
+                      <option value="renouvellement">Renouvellement d'ordonnance</option>
+                      <option value="urgence">Consultation urgente</option>
+                      <option value="autre">Autre demande</option>
+                    </select>
+                  </div>
+
+                  <!-- Message flottant -->
+                  <div class="float-group">
+                    <textarea id="message" name="message" rows="4" placeholder=" " class="form-input resize-none" style="padding-top:1.6rem;"></textarea>
+                    <label for="message" class="float-label" style="top:1.5rem;transform:none;">Message</label>
+                  </div>
+
+                  <div id="form-success" class="hidden bg-[#F0F7F4] border border-[#6A9E8F]/25 rounded-xl p-4 text-sm text-[#6A9E8F] font-medium text-center">
+                    Message envoyé. Nous vous répondrons sous 24h.
+                  </div>
+                  <div id="form-error" class="hidden bg-red-50 border border-red-100 rounded-xl p-4 text-sm text-red-600 text-center">
+                    Veuillez remplir tous les champs obligatoires.
+                  </div>
+
+                  <!-- Submit avec loading -->
+                  <button type="submit" id="submit-btn"
+                    class="btn w-full bg-[#6A9E8F] text-white px-8 py-4 rounded-xl text-base font-medium hover:bg-[#4A7E6F] flex items-center justify-center gap-2.5 disabled:opacity-60 disabled:cursor-not-allowed">
+                    <span id="submit-text">Envoyer le message</span>
+                    <span id="submit-loader" class="hidden flex items-center gap-2.5">
+                      <span class="spinner"></span>
+                      Envoi en cours…
+                    </span>
+                  </button>
+
+                  <p class="text-xs text-[#7A9490] text-center leading-relaxed">Données protégées conformément au RGPD. Aucun partage avec des tiers.</p>
+                </form>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /page-contact -->
+
+  </main>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════════════════ -->
+  <footer class="bg-[#3D4F4A] text-white py-16 mt-4">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-12 mb-12">
+        <div>
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-9 h-9 rounded-full bg-[#6A9E8F] flex items-center justify-center text-white font-serif text-sm flex-shrink-0">SL</div>
+            <div>
+              <div class="font-semibold text-sm leading-tight">Dr. Sophie Lambert</div>
+              <div class="text-white/50 text-xs">Médecine Générale · Aix-en-Provence</div>
+            </div>
+          </div>
+          <p class="text-white/50 text-sm leading-[1.8] max-w-[30ch]">Cabinet médical bienveillant pour vous accompagner à chaque étape de votre santé.</p>
+        </div>
+        <div>
+          <div class="text-[11px] font-semibold uppercase tracking-widest text-white/35 mb-5">Navigation</div>
+          <div class="space-y-3">
+            <button onclick="showPage('accueil')"  class="block text-white/60 hover:text-white text-sm transition-colors">Accueil</button>
+            <button onclick="showPage('soins')"    class="block text-white/60 hover:text-white text-sm transition-colors">Soins & services</button>
+            <button onclick="showPage('apropos')"  class="block text-white/60 hover:text-white text-sm transition-colors">À propos</button>
+            <button onclick="showPage('infos')"    class="block text-white/60 hover:text-white text-sm transition-colors">Infos pratiques</button>
+            <button onclick="showPage('contact')"  class="block text-white/60 hover:text-white text-sm transition-colors">Contact</button>
+          </div>
+        </div>
+        <div>
+          <div class="text-[11px] font-semibold uppercase tracking-widest text-white/35 mb-5">Contact</div>
+          <div class="space-y-3 text-white/60 text-sm leading-[1.75]">
+            <div>+33 4 42 83 17 42</div>
+            <div>cabinet.lambert@medecinville.fr</div>
+            <div>12 Rue des Platanes<br>13100 Aix-en-Provence</div>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-white/35 text-xs">&copy; <span id="footer-year"></span> Dr. Sophie Lambert. Tous droits réservés.</div>
+        <div class="flex gap-6">
+          <a href="#" class="text-white/35 hover:text-white/60 text-xs transition-colors">Mentions légales</a>
+          <a href="#" class="text-white/35 hover:text-white/60 text-xs transition-colors">Politique de confidentialité</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Back to top -->
+  <button id="back-to-top" aria-label="Retour en haut">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#6A9E8F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V4M4 8l4-4 4 4"/></svg>
+  </button>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       SCRIPTS
+  ══════════════════════════════════════════════════════ -->
+  <script>
+    // ── Footer year ──────────────────────────────────────
+    document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+    // ── Back to top ──────────────────────────────────────
+    const backToTop = document.getElementById('back-to-top');
+    backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    // ── Scroll listeners ─────────────────────────────────
+    window.addEventListener('scroll', () => {
+      backToTop.classList.toggle('visible', window.scrollY > 320);
+      document.getElementById('main-nav').style.boxShadow =
+        window.scrollY > 10 ? '0 4px 28px -4px rgba(61,79,74,.09)' : '';
+    }, { passive: true });
+
+    // ── Spotlight cards ──────────────────────────────────
+    function initSpotlight() {
+      document.querySelectorAll('.card-spotlight').forEach(card => {
+        card.addEventListener('mousemove', e => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+          card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+        });
+      });
+    }
+    initSpotlight();
+
+    // ── SPA navigation ───────────────────────────────────
+    function showPage(name) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('page-' + name);
+      if (!target) return;
+      target.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.toggle('active', link.dataset.page === name);
+      });
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        initGSAP();
+        initCounters();
+        initSpotlight();
+      }));
+    }
+
+    // ── Mobile menu ──────────────────────────────────────
+    let menuOpen = false;
+    function toggleMobileMenu() {
+      menuOpen = !menuOpen;
+      document.getElementById('mobile-menu').classList.toggle('hidden', !menuOpen);
+      const h1 = document.getElementById('ham1'), h2 = document.getElementById('ham2');
+      if (menuOpen) {
+        h1.style.cssText = 'transform:translateY(3.5px) rotate(45deg)';
+        h2.style.cssText = 'transform:translateY(-3.5px) rotate(-45deg)';
+      } else { h1.style.cssText = ''; h2.style.cssText = ''; }
+    }
+    function closeMobileMenu() {
+      if (!menuOpen) return;
+      menuOpen = false;
+      document.getElementById('mobile-menu').classList.add('hidden');
+      document.getElementById('ham1').style.cssText = '';
+      document.getElementById('ham2').style.cssText = '';
+    }
+
+    // ── Stat counters ─────────────────────────────────────
+    const countedEls = new WeakSet();
+    function animateCounter(el) {
+      if (countedEls.has(el)) return;
+      countedEls.add(el);
+      const target = parseInt(el.dataset.counter, 10);
+      const suffix = el.dataset.suffix || '';
+      const duration = 1600;
+      const start = performance.now();
+      function tick(now) {
+        const t = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const val = Math.round(target * eased);
+        el.textContent = (target >= 1000 ? val.toLocaleString('fr-FR') : val) + suffix;
+        if (t < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+    function initCounters() {
+      const els = document.querySelectorAll('.page.active [data-counter]');
+      if (!els.length) return;
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) animateCounter(e.target); });
+      }, { threshold: 0.6 });
+      els.forEach(el => io.observe(el));
+    }
+
+    // ── Form ─────────────────────────────────────────────
+    function handleSubmit(e) {
+      e.preventDefault();
+      const nom   = document.getElementById('nom').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const motif = document.getElementById('motif').value;
+      const errEl = document.getElementById('form-error');
+      const okEl  = document.getElementById('form-success');
+      const btn   = document.getElementById('submit-btn');
+      const txt   = document.getElementById('submit-text');
+      const ldr   = document.getElementById('submit-loader');
+
+      if (!nom || !email || !motif) {
+        errEl.classList.remove('hidden');
+        okEl.classList.add('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+
+      // Loading state
+      txt.classList.add('hidden');
+      ldr.classList.remove('hidden');
+      btn.disabled = true;
+
+      setTimeout(() => {
+        txt.classList.remove('hidden');
+        ldr.classList.add('hidden');
+        btn.disabled = false;
+        okEl.classList.remove('hidden');
+        e.target.reset();
+        setTimeout(() => okEl.classList.add('hidden'), 7000);
+      }, 1600);
+    }
+
+    // ── GSAP animations ──────────────────────────────────
+    function initHeroTitle() {
+      const titleEl = document.getElementById('hero-title');
+      if (!titleEl || titleEl.dataset.animated) return;
+      titleEl.dataset.animated = '1';
+
+      // Word-mask reveal
+      const rawHTML = titleEl.innerHTML;
+      // Split on spaces while preserving <em> tags
+      const parts = rawHTML.split(/(\s+)/);
+      titleEl.innerHTML = parts.map(part => {
+        if (/^\s+$/.test(part)) return part;
+        if (!part.trim()) return '';
+        return `<span class="word-mask"><span class="word-inner">${part}</span></span>`;
+      }).join('');
+
+      if (typeof gsap !== 'undefined') {
+        gsap.to(titleEl.querySelectorAll('.word-inner'), {
+          y: '0%',
+          duration: 0.9,
+          stagger: 0.06,
+          ease: 'power4.out',
+          delay: 0.15,
+        });
+      }
+    }
+
+    function initParallax() {
+      const img = document.querySelector('#page-accueil .hero-parallax-img');
+      if (!img || typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+      gsap.to(img, {
+        y: -45,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: img.closest('section'),
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 1.2,
+        }
+      });
+    }
+
+    function initGSAP() {
+      if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+      gsap.registerPlugin(ScrollTrigger);
+      ScrollTrigger.getAll().forEach(st => st.kill());
+
+      const activePage = document.querySelector('.page.active');
+      if (!activePage) return;
+
+      // Staggered fade-up
+      activePage.querySelectorAll('.gsap-fade').forEach((el, i) => {
+        gsap.fromTo(el,
+          { opacity: 0, y: 36 },
+          {
+            opacity: 1, y: 0,
+            duration: 0.9,
+            ease: 'power3.out',
+            delay: i * 0.05,
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 91%',
+              toggleActions: 'play none none none',
+            }
+          }
+        );
+      });
+
+      // Timeline slide-from-left
+      activePage.querySelectorAll('.timeline-dot').forEach((dot, i) => {
+        const parent = dot.parentElement;
+        gsap.fromTo(parent,
+          { opacity: 0, x: -28 },
+          {
+            opacity: 1, x: 0,
+            duration: 0.7,
+            ease: 'power3.out',
+            delay: i * 0.1,
+            scrollTrigger: { trigger: parent, start: 'top 89%', toggleActions: 'play none none none' }
+          }
+        );
+      });
+
+      // Hero animations (accueil only)
+      if (activePage.id === 'page-accueil') {
+        initHeroTitle();
+        initParallax();
+      }
+
+      ScrollTrigger.refresh();
+    }
+
+    // ── Boot ─────────────────────────────────────────────
+    function onGSAPReady() {
+      if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+        initGSAP();
+        initCounters();
+      } else {
+        setTimeout(onGSAPReady, 80);
+      }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', onGSAPReady);
+    } else {
+      onGSAPReady();
+    }
+
+    window.addEventListener('resize', () => {
+      if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
+    }, { passive: true });
+  </script>
+
+</body>
+</html>
